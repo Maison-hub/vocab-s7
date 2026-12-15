@@ -8,6 +8,7 @@ export function restoreSession(words, saved) {
   const order = known(saved?.order)
   const progress = {}
   const history = {}
+  const accepted = {}
   for (const lang of ['fr', 'en']) {
     const entries = Object.entries(saved?.progress?.[lang] ?? {})
     progress[lang] = new Map(entries.filter(([term, result]) =>
@@ -16,12 +17,16 @@ export function restoreSession(words, saved) {
     const recent = saved?.history?.[lang]
     history[lang] = Array.isArray(recent)
       ? recent.filter(term => byTerm.has(term)).slice(-historyLimit) : []
+    accepted[lang] = new Map(Object.entries(saved?.accepted?.[lang] ?? {}).filter(([term, answers]) =>
+      byTerm.has(term) && Array.isArray(answers) && answers.every(answer => typeof answer === 'string'),
+    ))
   }
 
   return {
     favorites,
     progress,
     history,
+    accepted,
     source: saved?.source === 'fr' ? 'fr' : 'en',
     writing: saved?.writing === true,
     favoriteMode: saved?.favoriteMode === true && favorites.size > 0,
@@ -32,12 +37,14 @@ export function restoreSession(words, saved) {
   }
 }
 
-export function saveSession({ favorites, progress, history, source, writing, favoriteMode, word, order }) {
+export function saveSession({ favorites, progress, history, accepted, source, writing, favoriteMode, word, order }) {
+  const toObjects = groups => Object.fromEntries(Object.entries(groups).map(([group, entries]) =>
+    [group, Object.fromEntries(entries)],
+  ))
   return {
     favorites: [...favorites],
-    progress: Object.fromEntries(Object.entries(progress).map(([group, results]) =>
-      [group, Object.fromEntries(results)],
-    )),
+    progress: toObjects(progress),
+    accepted: toObjects(accepted),
     history, source, writing, favoriteMode, word,
     order: order?.map(item => item.en),
   }

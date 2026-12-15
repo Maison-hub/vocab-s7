@@ -9,7 +9,7 @@ import StudyProgress from './StudyProgress.vue'
 import WordList from './WordList.vue'
 import { restoreSession, saveSession } from './progress.js'
 import { nextExercise, rememberExercise } from './practice.js'
-import { parseVocabulary, shuffle } from './vocabulary.js'
+import { normalize, parseVocabulary, shuffle } from './vocabulary.js'
 import csv from '../vocab.csv?raw'
 
 const words = parseVocabulary(csv)
@@ -25,6 +25,7 @@ const { favorites, source, writing, favoriteMode, order, progress } = toRefs(ses
 const target = computed(() => source.value === 'en' ? 'fr' : 'en')
 const results = computed(() => progress.value[target.value])
 const history = computed(() => session.history[target.value])
+const accepted = computed(() => session.accepted[target.value])
 const shuffled = computed(() => order.value !== null)
 const deck = computed(() => {
   const list = order.value ?? words
@@ -85,6 +86,16 @@ function recordResult(success) {
   results.value.set(current.value.en, success)
   rememberExercise(history.value, current.value.en)
   answered.value = true
+}
+
+// Le choix porte sur la réponse affichée : il corrige aussi son résultat.
+function setAccepted(answer, valid) {
+  const term = current.value.en
+  const others = (accepted.value.get(term) ?? []).filter(item => item !== normalize(answer))
+  if (valid) others.push(normalize(answer))
+  if (others.length) accepted.value.set(term, others)
+  else accepted.value.delete(term)
+  results.value.set(term, valid)
 }
 
 function clearProgress() {
@@ -217,7 +228,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleKey))
     </p>
     <StudyCard ref="studyCard" :word="current" :writing :source :target :languages
       :favorite="favorites.has(current.en)" @favorite="toggleFavorite(current)" @next="move(1)"
-      @result="recordResult" />
+      :accepted="accepted.get(current.en)" @result="recordResult" @accept="setAccepted" />
 
     <!-- Un clic laisse Espace disponible pour la carte. Tab garde le comportement natif des boutons. -->
     <div class="controls grid grid-cols-[1fr_auto_1fr] items-center" @mousedown.prevent>

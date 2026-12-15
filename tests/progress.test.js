@@ -47,6 +47,18 @@ test('restaure la séance filtrée et mélangée, même après modification du C
   assert.deepEqual(edited.history.en, ['creative', 'creative'])
 })
 
+test('conserve les réponses acceptées dans chaque langue', () => {
+  const session = restoreSession(words)
+  session.accepted.fr.set('creative', ['inventif', 'imaginatif'])
+  const { accepted } = reload(session)
+  assert.deepEqual(accepted.fr.get('creative'), ['inventif', 'imaginatif'])
+  assert.equal(accepted.en.size, 0)
+  const invalid = restoreSession(words, {
+    accepted: { fr: { retiré: ['x'], creative: 'inventif', uncreative: [1] } },
+  })
+  assert.equal(invalid.accepted.fr.size, 0)
+})
+
 test('ignore les valeurs invalides et évite une liste de favoris vide', () => {
   const session = restoreSession(words, {
     favorites: {}, favoriteMode: true, source: 'de', order: ['retiré'],
