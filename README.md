@@ -27,9 +27,11 @@ En mode **Écriture**, la barre au-dessus de la question ouvre ton bilan. L’ap
 - **À revoir** indique une erreur ou une réponse « Je ne sais pas ». Le mot revient après quelques autres questions. Tu peux aussi le retrouver dans la liste avec le filtre **À revoir**.
 - **Rappel** indique un mot déjà réussi. En général, une question sur cinq sert de rappel. Une erreur remet le mot parmi les mots à revoir. Quand tout est connu, les rappels continuent à tour de rôle.
 
-Le navigateur enregistre automatiquement les résultats et l’historique récent des exercices dans `localStorage` sous la clé `vocab-s7`, avec le mode, le sens de traduction, la position, les favoris et l’ordre mélangé. Après une correction, recharger la page ouvre la question suivante. La sauvegarde reste propre au navigateur et à l’adresse du site.
+Si ta réponse est refusée alors qu’elle est valable, par exemple un synonyme, clique sur **Ma réponse était juste**. Le mot compte comme réussi et cette réponse sera acceptée les fois suivantes, pour ce mot et dans ce sens. **Ne plus accepter cette réponse** annule ce choix, tout de suite ou quand tu la donnes à nouveau.
 
-**Recommencer** relance la série sans effacer les résultats. Pour les effacer, ouvre le bilan et confirme **Réinitialiser la progression**. Quand tu révises tes favoris, le bilan et la réinitialisation concernent uniquement ces mots.
+Le navigateur enregistre automatiquement les résultats et l’historique récent des exercices dans `localStorage` sous la clé `vocab-s7`, avec le mode, le sens de traduction, la position, les favoris, les réponses acceptées et l’ordre mélangé. Après une correction, recharger la page ouvre la question suivante. La sauvegarde reste propre au navigateur et à l’adresse du site.
+
+**Recommencer** relance la série sans effacer les résultats. Pour les effacer, ouvre le bilan et confirme **Réinitialiser la progression**. Quand tu révises tes favoris, le bilan et la réinitialisation concernent uniquement ces mots. La réinitialisation conserve les réponses que tu as acceptées.
 
 ## Modifier les mots
 

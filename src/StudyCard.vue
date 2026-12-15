@@ -1,17 +1,19 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import { ArrowRight, CircleCheck, CircleX, RefreshCw, Star, Volume2 } from '@lucide/vue'
-import { isCorrect } from './vocabulary.js'
+import { isCorrect, normalize } from './vocabulary.js'
 
 const props = defineProps({
   word: Object, writing: Boolean, source: String, target: String, languages: Object, favorite: Boolean,
+  accepted: { type: Array, default: () => [] },
 })
-const emit = defineEmits(['favorite', 'next', 'result'])
+const emit = defineEmits(['accept', 'favorite', 'next', 'result'])
 const card = ref(null)
 const flipped = ref(false)
 const answer = ref('')
 const checked = ref(false)
-const correct = computed(() => isCorrect(answer.value, props.word[props.target]))
+const expected = computed(() => isCorrect(answer.value, props.word[props.target]))
+const correct = computed(() => expected.value || props.accepted.includes(normalize(answer.value)))
 const language = computed(() => flipped.value ? props.target : props.source)
 
 const faces = computed(() => {
@@ -46,6 +48,11 @@ function flip(event) {
 function check() {
   checked.value = true
   emit('result', correct.value)
+  focusAction()
+}
+
+function toggleAccepted() {
+  emit('accept', answer.value, !correct.value)
   focusAction()
 }
 
@@ -132,6 +139,10 @@ defineExpose({ flip, reset })
             <p class="text-lg font-bold" :lang="target">{{ word[target] }}</p>
           </div>
           <button class="primary" @click="emit('next')">Suivant <ArrowRight :size="19" /></button>
+          <button v-if="!expected && normalize(answer)" type="button"
+            class="text-sm font-medium underline underline-offset-4" @click="toggleAccepted">
+            {{ correct ? 'Ne plus accepter cette réponse' : 'Ma réponse était juste' }}
+          </button>
         </div>
       </article>
     </div>
